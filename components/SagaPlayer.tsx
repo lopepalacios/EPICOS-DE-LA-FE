@@ -338,6 +338,41 @@ const SagaNarrativeItem: React.FC<SagaNarrativeItemProps> = ({ contentElement })
     );
 };
 
+interface SagaPanelItemProps {
+    item: SagaContent;
+    index: number;
+    isActive: boolean;
+    isLastItem: boolean;
+    isFastMode: boolean;
+    heroName: string;
+}
+
+const SagaPanelItem: React.FC<SagaPanelItemProps> = React.memo(({ item, index, isActive, isLastItem, isFastMode, heroName }) => {
+    const isInteractive = isActive && isLastItem;
+
+    const contentElement = isInteractive ? (
+        <Typewriter key={item.text} text={item.text} isFastMode={isFastMode} />
+    ) : (
+        renderHighlightedText(item.text)
+    );
+
+    if (item.type === 'narrative') {
+        return <SagaNarrativeItem contentElement={contentElement} />;
+    }
+
+    const dialogueItem = item as SagaContent & { type: 'dialogue' };
+    const isHero = dialogueItem.speaker === heroName;
+    const speakerClass = isHero ? 'hero-speaker' : 'other-speaker';
+
+    return (
+        <SagaDialogueItem
+            item={dialogueItem}
+            speakerClass={speakerClass}
+            contentElement={contentElement}
+        />
+    );
+});
+
 const SagaPanel: React.FC<SagaPanelProps> = ({ heroName, entry, isActive, activeContentIndex, showChoiceOnFirstPage, isFastMode }) => {
     const [isImageLoaded, setIsImageLoaded] = useState(false);
     const [triggerJudgment, setTriggerJudgment] = useState(false);
@@ -422,33 +457,17 @@ const SagaPanel: React.FC<SagaPanelProps> = ({ heroName, entry, isActive, active
                 {showChoiceOnFirstPage && entry.choiceMade && <p className="saga-choice-made-text">Tu elección: "{entry.choiceMade}"</p>}
                 
                 <div ref={scrollContainerRef} className="saga-narrative-container">
-                    {visibleContent.map((item, index) => {
-                        const isLastItem = index === visibleContent.length - 1;
-                        const isInteractive = isActive && isLastItem;
-                        
-                        const contentElement = isInteractive ? (
-                            <Typewriter key={item.text} text={item.text} isFastMode={isFastMode} />
-                        ) : (
-                            renderHighlightedText(item.text)
-                        );
-
-                        if (item.type === 'narrative') {
-                            return <SagaNarrativeItem key={`${index}-${item.text.substring(0,10)}`} contentElement={contentElement} />;
-                        }
-                        
-                        const dialogueItem = item as SagaContent & { type: 'dialogue' };
-                        const isHero = dialogueItem.speaker === heroName;
-                        const speakerClass = isHero ? 'hero-speaker' : 'other-speaker';
-
-                        return (
-                            <SagaDialogueItem 
-                                key={`${index}-${item.text.substring(0,10)}`}
-                                item={dialogueItem}
-                                speakerClass={speakerClass}
-                                contentElement={contentElement}
-                            />
-                        );
-                    })}
+                    {visibleContent.map((item, index) => (
+                        <SagaPanelItem
+                            key={`${index}-${item.text.substring(0, 10)}`}
+                            item={item}
+                            index={index}
+                            isActive={isActive}
+                            isLastItem={index === visibleContent.length - 1}
+                            isFastMode={isFastMode}
+                            heroName={heroName}
+                        />
+                    ))}
                 </div>
             </div>
         </div>
