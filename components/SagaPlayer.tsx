@@ -612,16 +612,19 @@ const SagaPlayer: React.FC<SagaPlayerProps> = ({ hero, saga, onSagaUpdate, onExi
         const handleKeyDown = (e: KeyboardEvent) => {
             if (isLoading) return;
             
-            if (e.key === 'ArrowRight' || e.key === ' ') {
-                const isAtEnd = activePanelIndex === (saga?.log.length || 0) - 1 && 
-                                activeContentIndex === (currentContent.length || 0) - 1;
-                
-                if (!isAtEnd) {
-                    goToNext();
-                }
-            } else if (e.key === 'ArrowLeft') {
+            if (e.key === 'ArrowLeft') {
                 goToPrevious();
+                return;
             }
+
+            if (e.key !== 'ArrowRight' && e.key !== ' ') return;
+
+            const isAtEnd = activePanelIndex === (saga?.log.length || 0) - 1 &&
+                            activeContentIndex === (currentContent.length || 0) - 1;
+
+            if (isAtEnd) return;
+
+            goToNext();
         };
 
         window.addEventListener('keydown', handleKeyDown);
