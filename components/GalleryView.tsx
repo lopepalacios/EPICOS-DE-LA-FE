@@ -50,10 +50,12 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ hero, sagaStatus, onClick, in
     useEffect(() => {
         const observer = new IntersectionObserver(
             ([entry]) => {
-                if (entry.isIntersecting) {
-                    setIsVisible(true);
-                    observer.unobserve(entry.target);
+                if (!entry.isIntersecting) {
+                    return;
                 }
+
+                setIsVisible(true);
+                observer.unobserve(entry.target);
             },
             {
                 // Start loading the image when it's 250px away from the viewport
