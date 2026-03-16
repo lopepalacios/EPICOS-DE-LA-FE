@@ -147,7 +147,7 @@ const App = () => {
     const [heroName, setHeroName] = useState<string>('');
     
     // State for the gallery
-    const [gallery, setGallery] = useState<CharacterWithImage[]>([]);
+    const [gallery, setGallery] = useState<Record<string, CharacterWithImage>>({});
 
     // State for Sagas
     const [sagas, setSagas] = useState<{ [heroId: string]: Saga }>({});
@@ -160,7 +160,19 @@ const App = () => {
     useEffect(() => {
         try {
             const savedGallery = localStorage.getItem('heroGallery');
-            if (savedGallery) setGallery(JSON.parse(savedGallery));
+            if (savedGallery) {
+                const parsed = JSON.parse(savedGallery);
+                if (Array.isArray(parsed)) {
+                    // Backwards compatibility for array format
+                    const galleryRecord: Record<string, CharacterWithImage> = {};
+                    parsed.forEach(hero => {
+                        galleryRecord[hero.id] = hero;
+                    });
+                    setGallery(galleryRecord);
+                } else {
+                    setGallery(parsed);
+                }
+            }
             
             const savedSagas = localStorage.getItem('heroSagas');
             if (savedSagas) setSagas(JSON.parse(savedSagas));
@@ -211,7 +223,7 @@ const App = () => {
                 ...charData,
                 imageUrl: imgUrl,
             };
-            setGallery(prevGallery => [newHero, ...prevGallery]);
+            setGallery(prevGallery => ({ [newHero.id]: newHero, ...prevGallery }));
             // Also update the character state to be the full CharacterWithImage
             setCharacter(newHero); 
 
@@ -239,7 +251,7 @@ const App = () => {
     };
 
     const handleChronicleNav = (heroName: string, sectionTitle: string) => {
-        const hero = gallery.find(h => h.heroe.toLowerCase().trim() === heroName.toLowerCase().trim());
+        const hero = Object.values(gallery).find((h: CharacterWithImage) => h.heroe.toLowerCase().trim() === heroName.toLowerCase().trim());
         if (!hero) {
             setActiveView('generator');
             setHeroName(heroName);

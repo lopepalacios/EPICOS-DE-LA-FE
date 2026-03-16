@@ -105,8 +105,8 @@ const GalleryCard: React.FC<GalleryCardProps> = ({ hero, sagaStatus, onClick, in
 
 
 interface GalleryViewProps {
-    gallery: CharacterWithImage[];
-    setGallery: React.Dispatch<React.SetStateAction<CharacterWithImage[]>>;
+    gallery: Record<string, CharacterWithImage>;
+    setGallery: React.Dispatch<React.SetStateAction<Record<string, CharacterWithImage>>>;
     handleStartSaga: (hero: CharacterWithImage) => void;
     sagas: { [heroId: string]: Saga };
     navRequest: { heroName: string; sectionTitle: string } | null;
@@ -120,7 +120,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
 
     useEffect(() => {
         if (navRequest) {
-            const hero = gallery.find(h => h.heroe.toLowerCase().trim() === navRequest.heroName.toLowerCase().trim());
+            const hero = Object.values(gallery).find((h: CharacterWithImage) => h.heroe.toLowerCase().trim() === navRequest.heroName.toLowerCase().trim());
             if (hero) {
                 setSelectedHero(hero);
                 setScrollToSection(navRequest.sectionTitle);
@@ -139,7 +139,11 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
 
     const confirmDelete = () => {
         if (!heroToDelete) return;
-        setGallery(prevGallery => prevGallery.filter(hero => hero.id !== heroToDelete.id));
+        setGallery(prevGallery => {
+            const newGallery = { ...prevGallery };
+            delete newGallery[heroToDelete.id];
+            return newGallery;
+        });
         
         // Close modal and clear state
         setIsDeleteModalOpen(false);
@@ -192,7 +196,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
             );
         }
         
-        if (gallery.length === 0) {
+        if (Object.keys(gallery).length === 0) {
             return (
                 <div className="gallery-empty-state">
                     <h2>La Galería está Vacía</h2>
@@ -204,7 +208,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
         return (
             <div className="gallery-container">
                 <div className="gallery-grid">
-                    {gallery.map((hero, index) => {
+                    {Object.values(gallery).map((hero: CharacterWithImage, index) => {
                         const heroSaga = sagas[hero.id];
                         let sagaStatus: { text: string; className: string } | null = null;
                         if (heroSaga) {
