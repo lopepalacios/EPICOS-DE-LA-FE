@@ -104,24 +104,24 @@ const saveSagasToLocalStorage = (sagas: { [heroId: string]: Saga }): { success: 
     try {
         // Sanitize sagas to remove large image data before saving to prevent quota errors.
         const sagasToSave: { [heroId: string]: Saga } = {};
-        Object.keys(sagas).forEach(heroId => {
-            const originalSaga = sagas[heroId];
-            if (originalSaga) {
-                const sanitizedLog = originalSaga.log.map((entry, index) => {
-                    // Keep the imageUrl for the first entry (hero portrait), remove for all others.
-                    if (index > 0) {
-                        const { imageUrl, ...rest } = entry;
-                        return rest as SagaLogEntry;
-                    }
-                    return entry;
-                });
-    
-                sagasToSave[heroId] = {
-                    ...originalSaga,
-                    log: sanitizedLog,
-                };
-            }
-        });
+
+        for (const [heroId, originalSaga] of Object.entries(sagas)) {
+            if (!originalSaga) continue;
+
+            const sanitizedLog = originalSaga.log.map((entry, index) => {
+                // Keep the imageUrl for the first entry (hero portrait), remove for all others.
+                if (index === 0) return entry;
+
+                const { imageUrl, ...rest } = entry;
+                return rest as SagaLogEntry;
+            });
+
+            sagasToSave[heroId] = {
+                ...originalSaga,
+                log: sanitizedLog,
+            };
+        }
+
         localStorage.setItem('heroSagas', JSON.stringify(sagasToSave));
         return { success: true };
     } catch (err) {
