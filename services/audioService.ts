@@ -10,20 +10,21 @@ class AudioService {
     private musicVolume = 0.05;
 
     private init(): boolean {
-        if (!this.audioContext && typeof window !== 'undefined') {
-            try {
-                this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-                this.mainGain = this.audioContext.createGain();
-                this.mainGain.connect(this.audioContext.destination);
-                if (this._isMuted) {
-                    this.mainGain.gain.setValueAtTime(0, this.audioContext.currentTime);
-                }
-            } catch (e) {
-                console.error("Web Audio API is not supported in this browser", e);
-                return false;
+        if (this.audioContext) return true;
+        if (typeof window === 'undefined') return false;
+
+        try {
+            this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+            this.mainGain = this.audioContext.createGain();
+            this.mainGain.connect(this.audioContext.destination);
+            if (this._isMuted) {
+                this.mainGain.gain.setValueAtTime(0, this.audioContext.currentTime);
             }
+            return true;
+        } catch (e) {
+            console.error("Web Audio API is not supported in this browser", e);
+            return false;
         }
-        return !!this.audioContext;
     }
     
     public playSound(type: SoundEffect): void {
