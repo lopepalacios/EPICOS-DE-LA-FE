@@ -3,6 +3,17 @@ import { CharacterWithImage, Saga } from '../types';
 import CharacterSheet from './CharacterSheet';
 import ImageGenerator from './ImageGenerator';
 
+// --- Helper Functions ---
+const getSagaStatus = (heroSaga?: Saga): { text: string; className: string } | null => {
+    if (!heroSaga) {
+        return null;
+    }
+    if (heroSaga.isComplete) {
+        return { text: 'Completada', className: 'status-completed' };
+    }
+    return { text: 'En Progreso', className: 'status-in-progress' };
+};
+
 // --- ConfirmationModal component ---
 interface ConfirmationModalProps {
     isOpen: boolean;
@@ -205,15 +216,7 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
             <div className="gallery-container">
                 <div className="gallery-grid">
                     {gallery.map((hero, index) => {
-                        const heroSaga = sagas[hero.id];
-                        let sagaStatus: { text: string; className: string } | null = null;
-                        if (heroSaga) {
-                            if (heroSaga.isComplete) {
-                                sagaStatus = { text: 'Completada', className: 'status-completed' };
-                            } else {
-                                sagaStatus = { text: 'En Progreso', className: 'status-in-progress' };
-                            }
-                        }
+                        const sagaStatus = getSagaStatus(sagas[hero.id]);
 
                         return (
                            <GalleryCard
