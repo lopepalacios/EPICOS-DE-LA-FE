@@ -367,13 +367,13 @@ const SagaPanel: React.FC<SagaPanelProps> = ({ heroName, entry, isActive, active
     }, [visibleContent, isActive]);
 
     useEffect(() => {
-        if (scrollContainerRef.current) {
-            setTimeout(() => {
-                 if (scrollContainerRef.current) {
-                    scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
-                 }
-            }, 50);
-        }
+        const timerId = setTimeout(() => {
+             if (scrollContainerRef.current) {
+                scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
+             }
+        }, 50);
+
+        return () => clearTimeout(timerId);
     }, [visibleContent, isActive]);
 
     useEffect(() => {
