@@ -32,22 +32,20 @@ const getVinculoClass = (tipo: string): string => {
 const CharacterSheet: React.FC<CharacterSheetProps> = ({ character, scrollToSection, onDidScroll }) => {
     
     useEffect(() => {
-        if (scrollToSection && onDidScroll && character) {
-            const sanitizedId = sanitizeTitleForId(scrollToSection);
-            const element = document.querySelector(`[data-section-id='${sanitizedId}']`);
+        if (!scrollToSection || !onDidScroll || !character) return;
 
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                
-                if (element instanceof HTMLElement) {
-                    element.style.backgroundColor = 'rgba(255, 215, 0, 0.1)';
-                    setTimeout(() => {
-                        element.style.backgroundColor = '';
-                    }, 2500);
-                }
-            }
-            onDidScroll();
+        const sanitizedId = sanitizeTitleForId(scrollToSection);
+        const element = document.querySelector<HTMLElement>(`[data-section-id='${sanitizedId}']`);
+
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            element.style.backgroundColor = 'rgba(255, 215, 0, 0.1)';
+            setTimeout(() => {
+                element.style.backgroundColor = '';
+            }, 2500);
         }
+
+        onDidScroll();
     }, [scrollToSection, onDidScroll, character]);
 
 
