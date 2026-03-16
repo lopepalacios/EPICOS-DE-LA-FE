@@ -512,23 +512,21 @@ const SagaPlayer: React.FC<SagaPlayerProps> = ({ hero, saga, onSagaUpdate, onExi
     }, []);
 
     useEffect(() => {
-        if (saga) {
-            const currentLength = saga.log.length;
+        if (!saga) return;
 
-            if (lastLogLength.current === 0) {
-                const isNewSaga = currentLength > 1 && saga.currentChoices[0] === "Forjar el siguiente capítulo.";
-                if (isNewSaga) {
-                    setActivePanelIndex(0);
-                } else {
-                    setActivePanelIndex(currentLength - 1);
-                }
-                setActiveContentIndex(0);
-            } else if (currentLength > lastLogLength.current) {
-                 setActivePanelIndex(currentLength - 1);
-                 setActiveContentIndex(0);
-            }
-            lastLogLength.current = currentLength;
+        const currentLength = saga.log.length;
+        const isInitialLoad = lastLogLength.current === 0;
+
+        if (isInitialLoad) {
+            const isNewSaga = currentLength > 1 && saga.currentChoices[0] === "Forjar el siguiente capítulo.";
+            setActivePanelIndex(isNewSaga ? 0 : currentLength - 1);
+            setActiveContentIndex(0);
+        } else if (currentLength > lastLogLength.current) {
+            setActivePanelIndex(currentLength - 1);
+            setActiveContentIndex(0);
         }
+
+        lastLogLength.current = currentLength;
     }, [saga]);
 
     useEffect(() => {
