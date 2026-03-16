@@ -195,20 +195,26 @@ const SagaAtmosphere: React.FC<{ text: string, isActive: boolean }> = ({ text, i
 
 
 // Helper to parse and highlight keywords
+const KEYWORD_REGEX = /(Acto de Dominio|Espíritu Santo|Power-Up|Vínculo|Juicio|Corrupción|Técnica|Alma)/gi;
+
 const renderHighlightedText = (text: string): React.ReactNode[] => {
     if (!text) return [];
     
     // Regex looks for keywords case-insensitive.
-    const regex = /(Acto de Dominio|Espíritu Santo|Power-Up|Vínculo|Juicio|Corrupción|Técnica|Alma)/gi;
-    const parts = text.split(regex);
+    const parts = text.split(KEYWORD_REGEX);
 
     return parts.map((part, index) => {
+        // Unmatched parts are at even indices
+        if (index % 2 === 0) {
+            return <span key={index}>{part}</span>;
+        }
+
         const lowerPart = part.toLowerCase();
         
         if (lowerPart === 'acto de dominio' || lowerPart === 'juicio' || lowerPart === 'power-up') {
             return <span key={index} className="kw-juicio">{part}</span>;
         }
-        if (lowerPart.includes('vínculo') || lowerPart === 'espíritu santo') {
+        if (lowerPart === 'vínculo' || lowerPart === 'espíritu santo') {
             return <span key={index} className="kw-vinculo">{part}</span>;
         }
         if (lowerPart === 'técnica') {
