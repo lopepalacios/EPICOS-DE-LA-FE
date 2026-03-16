@@ -206,14 +206,12 @@ const GalleryView: React.FC<GalleryViewProps> = ({ gallery, setGallery, handleSt
                 <div className="gallery-grid">
                     {gallery.map((hero, index) => {
                         const heroSaga = sagas[hero.id];
-                        let sagaStatus: { text: string; className: string } | null = null;
-                        if (heroSaga) {
-                            if (heroSaga.isComplete) {
-                                sagaStatus = { text: 'Completada', className: 'status-completed' };
-                            } else {
-                                sagaStatus = { text: 'En Progreso', className: 'status-in-progress' };
-                            }
-                        }
+                        const sagaStatus = heroSaga
+                            ? {
+                                  text: heroSaga.isComplete ? 'Completada' : 'En Progreso',
+                                  className: heroSaga.isComplete ? 'status-completed' : 'status-in-progress',
+                              }
+                            : null;
 
                         return (
                            <GalleryCard
